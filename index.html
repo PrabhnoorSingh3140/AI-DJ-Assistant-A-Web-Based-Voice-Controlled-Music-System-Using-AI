@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI DJ Assistant</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>🎧 AI DJ Assistant</h1>
+
+    <input type="text" id="command" placeholder="Type command (e.g. play song)">
+    
+    <button onclick="sendCommand()">Send</button>
+    <button onclick="startListening()">🎤 Listen</button>
+
+    <p id="response">Response will appear here</p>
+</div>
+
+<script>
+function sendCommand() {
+    let cmd = document.getElementById("command").value;
+
+    fetch("/command", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({command: cmd})
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("response").innerText = data.response;
+    });
+}
+
+// 🎤 Voice Recognition
+function startListening() {
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = "en-IN";
+
+    recognition.start();
+
+    recognition.onresult = function(event) {
+        let text = event.results[0][0].transcript;
+        document.getElementById("command").value = text;
+
+        sendCommand(); // auto send
+    };
+
+    recognition.onerror = function() {
+        alert("Mic error");
+    };
+}
+</script>
+
+</body>
+</html>
